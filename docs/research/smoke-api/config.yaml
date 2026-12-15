@@ -1,0 +1,22 @@
+design_params: {}
+designs:
+- full_history
+- summarised
+- retrieval
+- task_state
+effort: medium
+max_output_tokens: 2000
+max_steps: 25
+max_total_tokens: 300000
+model: claude-opus-5-5
+name: smoke-api
+out_dir: runs
+seeds:
+- 0
+summariser_model: null
+tasks:
+  family: records
+  hops: 4
+  n_docs: 240
+  n_tasks: 5
+  seed: 0

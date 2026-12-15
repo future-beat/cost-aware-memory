@@ -1,0 +1,11 @@
+# Five tasks, all designs: validates the real API path end to end for a few dollars.
+name: smoke-api
+model: claude-opus-5-5
+designs: [full_history, summarised, retrieval, task_state]
+tasks: {family: records, n_tasks: 5, hops: 4, n_docs: 240, seed: 0}
+seeds: [0]
+max_steps: 25
+max_total_tokens: 300000
+max_output_tokens: 2000
+effort: medium
+out_dir: runs

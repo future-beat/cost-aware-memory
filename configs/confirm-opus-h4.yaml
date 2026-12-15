@@ -1,0 +1,17 @@
+# Opus 5.5 confirmation subset: the first 10 tasks of the 4-hop pilot, same
+# designs and parameters as pilot.yaml, to check the ranking is not a Sonnet artefact.
+name: confirm-opus-h4
+model: claude-opus-5-5
+summariser_model: null
+designs: [full_history, summarised, retrieval, task_state]
+design_params:
+  summarised: {keep_turns: 2}
+  retrieval: {top_k: 3, chunk_chars: 4000, keep_turns: 1}
+  task_state: {keep_turns: 2}
+tasks: {family: records, n_tasks: 10, hops: 4, n_docs: 240, seed: 0}
+seeds: [0]
+max_steps: 25
+max_total_tokens: 400000
+max_output_tokens: 2000
+effort: medium
+out_dir: runs

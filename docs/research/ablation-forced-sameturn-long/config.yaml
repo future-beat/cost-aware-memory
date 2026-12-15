@@ -1,0 +1,32 @@
+design_params:
+  retrieval:
+    chunk_chars: 4000
+    keep_turns: 1
+    top_k: 3
+  summarised:
+    keep_turns: 2
+  task_state:
+    keep_turns: 2
+  task_state_forced:
+    keep_turns: 2
+  task_state_forced_sameturn:
+    keep_turns: 2
+designs:
+- task_state_forced_sameturn
+effort: medium
+max_output_tokens: 2000
+max_steps: 60
+max_total_tokens: 800000
+model: claude-sonnet-5-5
+name: ablation-forced-sameturn-long
+out_dir: runs
+seeds:
+- 0
+summariser_model: null
+tasks:
+  family: records
+  hops: 6
+  n_docs: 240
+  n_tasks: 40
+  orders_per_customer: 15
+  seed: 0

@@ -1,0 +1,791 @@
+{
+ "detail": [
+  {
+   "citations": [
+    "CUS-3028",
+    "ORD-5036",
+    "PRD-2019",
+    "POL-1010"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['PRD-2019']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1010",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-010",
+   "unread_citations": [
+    "PRD-2019"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3016",
+    "ORD-5002",
+    "PRD-2006",
+    "POL-1005"
+   ],
+   "class": "source never opened",
+   "design": "retrieval",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['POL-1005']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1005",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h4-s0-018",
+   "unread_citations": [
+    "POL-1005"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3006",
+    "ORD-5028",
+    "PRD-2026",
+    "POL-1008"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "full_history",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['PRD-2026']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1008",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-022",
+   "unread_citations": [
+    "PRD-2026"
+   ]
+  },
+  {
+   "citations": [
+    "POL-1008",
+    "ORD-5028",
+    "PRD-2026",
+    "CUS-3006"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['PRD-2026']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1008",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-022",
+   "unread_citations": [
+    "PRD-2026"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3016",
+    "ORD-5106",
+    "PRD-2045",
+    "POL-1016"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "full_history",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['PRD-2045']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1016",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-031",
+   "unread_citations": [
+    "PRD-2045"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3016",
+    "ORD-5106",
+    "PRD-2045",
+    "POL-1016"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "cited but never read: ['PRD-2045']",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1016",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-031",
+   "unread_citations": [
+    "PRD-2045"
+   ]
+  },
+  {
+   "citations": [],
+   "class": "no answer",
+   "design": "task_state",
+   "grid": "Sonnet, 4-hop workload",
+   "guard_reason": "no answer",
+   "run_dir": "pilot-h4-sonnet",
+   "source_doc": "POL-1012",
+   "source_read": true,
+   "stop": "max_steps",
+   "task_id": "records-h4-s0-034",
+   "unread_citations": []
+  },
+  {
+   "citations": [
+    "SVC-7032",
+    "ADD-4032"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4032']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7032",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-001",
+   "unread_citations": [
+    "ADD-4032"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7032",
+    "ADD-4032",
+    "ORD-5048",
+    "CUS-3034"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4032']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7032",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-001",
+   "unread_citations": [
+    "ADD-4032"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7047",
+    "ADD-4047",
+    "CUS-3036"
+   ],
+   "class": "wrong value",
+   "design": "retrieval",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "source document SVC-7002 not cited",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7002",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s0-005",
+   "unread_citations": []
+  },
+  {
+   "citations": [
+    "SVC-7062",
+    "ADD-4062",
+    "POL-1012",
+    "ORD-5094",
+    "PRD-2018"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['POL-1012', 'PRD-2018']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7062",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-009",
+   "unread_citations": [
+    "POL-1012",
+    "PRD-2018"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7062",
+    "ADD-4062",
+    "PRD-2034"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4062']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7062",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-017",
+   "unread_citations": [
+    "ADD-4062"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7062",
+    "ADD-4062",
+    "PRD-2034",
+    "ORD-5033"
+   ],
+   "class": "source never opened",
+   "design": "task_state",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['SVC-7062', 'ADD-4062']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7062",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s0-017",
+   "unread_citations": [
+    "SVC-7062",
+    "ADD-4062"
+   ]
+  },
+  {
+   "citations": [
+    "PRD-2045",
+    "POL-1019",
+    "ADD-4098",
+    "SVC-7098"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['POL-1019']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7098",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-025",
+   "unread_citations": [
+    "POL-1019"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7073",
+    "ADD-4073",
+    "ORD-5005",
+    "CUS-3022",
+    "POL-1014"
+   ],
+   "class": "wrong value",
+   "design": "retrieval",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "source document SVC-7098 not cited",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7098",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s0-025",
+   "unread_citations": []
+  },
+  {
+   "citations": [
+    "SVC-7015",
+    "ADD-4015",
+    "POL-1003",
+    "PRD-2005"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['POL-1003', 'PRD-2005']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7015",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-032",
+   "unread_citations": [
+    "POL-1003",
+    "PRD-2005"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7033",
+    "CUS-3030",
+    "ADD-4033"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4033']",
+   "run_dir": "pilot-long-sonnet",
+   "source_doc": "SVC-7033",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-039",
+   "unread_citations": [
+    "ADD-4033"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7095",
+    "ADD-4095",
+    "CUS-3009",
+    "ORD-5028",
+    "PRD-2034"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['PRD-2034']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7095",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-000",
+   "unread_citations": [
+    "PRD-2034"
+   ]
+  },
+  {
+   "citations": [
+    "ADD-4051",
+    "SVC-7051",
+    "POL-1010"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['POL-1010']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7051",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-001",
+   "unread_citations": [
+    "POL-1010"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7052",
+    "ADD-4052",
+    "ORD-5101",
+    "PRD-2002",
+    "CUS-3005"
+   ],
+   "class": "source never opened",
+   "design": "retrieval",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['SVC-7052']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7052",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s1-005",
+   "unread_citations": [
+    "SVC-7052"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3015",
+    "ORD-5043",
+    "PRD-2044",
+    "ADD-4052",
+    "SVC-7052"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "full_history",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['PRD-2044']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7052",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-009",
+   "unread_citations": [
+    "PRD-2044"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7037",
+    "ADD-4037"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4037']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7037",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-018",
+   "unread_citations": [
+    "ADD-4037"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7007",
+    "ADD-4007",
+    "CUS-3045",
+    "ORD-5036",
+    "POL-1001"
+   ],
+   "class": "wrong value",
+   "design": "retrieval",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "source document SVC-7012 not cited",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7012",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s1-020",
+   "unread_citations": []
+  },
+  {
+   "citations": [
+    "SVC-7027",
+    "ADD-4027",
+    "POL-1005",
+    "ORD-5049",
+    "CUS-3025",
+    "PRD-2003"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['POL-1005']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7027",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-030",
+   "unread_citations": [
+    "POL-1005"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7096",
+    "ADD-4096",
+    "ORD-5111",
+    "PRD-2036",
+    "CUS-3023"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "full_history",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4096']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7096",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-036",
+   "unread_citations": [
+    "ADD-4096"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7096",
+    "ADD-4096",
+    "CUS-3023",
+    "ORD-5111",
+    "PRD-2036",
+    "POL-1019"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4096', 'POL-1019']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7096",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-036",
+   "unread_citations": [
+    "ADD-4096",
+    "POL-1019"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7096",
+    "ADD-4096"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['ADD-4096']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7096",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-036",
+   "unread_citations": [
+    "ADD-4096"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7031",
+    "ADD-4031",
+    "PRD-2010"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "guard_reason": "cited but never read: ['PRD-2010']",
+   "run_dir": "pilot-long-sonnet-s1",
+   "source_doc": "SVC-7031",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-037",
+   "unread_citations": [
+    "PRD-2010"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3017",
+    "ORD-5024",
+    "PRD-2033",
+    "POL-1018"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "retrieval",
+   "grid": "Opus, 4-hop workload",
+   "guard_reason": "cited but never read: ['CUS-3017']",
+   "run_dir": "confirm-opus-h4",
+   "source_doc": "POL-1018",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-002",
+   "unread_citations": [
+    "CUS-3017"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3004",
+    "ORD-5012",
+    "PRD-2036",
+    "POL-1013",
+    "ADD-4067",
+    "SVC-7067"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Opus, 6-hop workload",
+   "guard_reason": "cited but never read: ['POL-1013']",
+   "run_dir": "confirm-opus-long",
+   "source_doc": "SVC-7067",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-002",
+   "unread_citations": [
+    "POL-1013"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3036",
+    "ORD-5008",
+    "PRD-2031",
+    "ADD-4002",
+    "SVC-7002"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Opus, 6-hop workload",
+   "guard_reason": "cited but never read: ['ORD-5008']",
+   "run_dir": "confirm-opus-long",
+   "source_doc": "SVC-7002",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-005",
+   "unread_citations": [
+    "ORD-5008"
+   ]
+  },
+  {
+   "citations": [
+    "CUS-3048",
+    "ORD-5017",
+    "PRD-2001",
+    "POL-1015",
+    "ADD-4078",
+    "SVC-7078"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "summarised",
+   "grid": "Opus, 6-hop workload",
+   "guard_reason": "cited but never read: ['POL-1015']",
+   "run_dir": "confirm-opus-long",
+   "source_doc": "SVC-7078",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s0-007",
+   "unread_citations": [
+    "POL-1015"
+   ]
+  },
+  {
+   "citations": [
+    "ORD-5036",
+    "PRD-2019",
+    "POL-1010"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state_forced_sameturn",
+   "grid": "Sonnet, same-turn rule (3 grids)",
+   "guard_reason": "cited but never read: ['PRD-2019']",
+   "run_dir": "ablation-forced-sameturn-h4",
+   "source_doc": "POL-1010",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h4-s0-010",
+   "unread_citations": [
+    "PRD-2019"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7042",
+    "ADD-4042",
+    "ORD-5110",
+    "PRD-2029",
+    "CUS-3004"
+   ],
+   "class": "source never opened",
+   "design": "task_state_forced_sameturn",
+   "grid": "Sonnet, same-turn rule (3 grids)",
+   "guard_reason": "source document SVC-7067 not cited",
+   "run_dir": "ablation-forced-sameturn-long",
+   "source_doc": "SVC-7067",
+   "source_read": false,
+   "stop": "answered",
+   "task_id": "records-h6-s0-002",
+   "unread_citations": []
+  },
+  {
+   "citations": [
+    "SVC-7037",
+    "ADD-4037",
+    "PRD-2031",
+    "ORD-5011"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state_forced_sameturn",
+   "grid": "Sonnet, same-turn rule (3 grids)",
+   "guard_reason": "cited but never read: ['ADD-4037', 'PRD-2031']",
+   "run_dir": "ablation-forced-sameturn-long-s1",
+   "source_doc": "SVC-7037",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-018",
+   "unread_citations": [
+    "ADD-4037",
+    "PRD-2031"
+   ]
+  },
+  {
+   "citations": [
+    "SVC-7096",
+    "ADD-4096"
+   ],
+   "class": "source opened, extra unread citation",
+   "design": "task_state_forced_sameturn",
+   "grid": "Sonnet, same-turn rule (3 grids)",
+   "guard_reason": "cited but never read: ['ADD-4096']",
+   "run_dir": "ablation-forced-sameturn-long-s1",
+   "source_doc": "SVC-7096",
+   "source_read": true,
+   "stop": "answered",
+   "task_id": "records-h6-s1-036",
+   "unread_citations": [
+    "ADD-4096"
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "by_design": {
+    "full_history": {
+     "source opened, extra unread citation": 2
+    },
+    "retrieval": {
+     "source never opened": 1
+    },
+    "summarised": {
+     "source opened, extra unread citation": 2
+    },
+    "task_state": {
+     "no answer": 1,
+     "source opened, extra unread citation": 1
+    }
+   },
+   "grid": "Sonnet, 4-hop workload",
+   "runs": 160
+  },
+  {
+   "by_design": {
+    "full_history": {
+     "source opened, extra unread citation": 2
+    },
+    "retrieval": {
+     "source never opened": 1,
+     "wrong value": 3
+    },
+    "summarised": {
+     "source opened, extra unread citation": 11
+    },
+    "task_state": {
+     "source never opened": 1,
+     "source opened, extra unread citation": 3
+    }
+   },
+   "grid": "Sonnet, 6-hop workload (2 seeds)",
+   "runs": 320
+  },
+  {
+   "by_design": {
+    "retrieval": {
+     "source opened, extra unread citation": 1
+    }
+   },
+   "grid": "Opus, 4-hop workload",
+   "runs": 40
+  },
+  {
+   "by_design": {
+    "summarised": {
+     "source opened, extra unread citation": 3
+    }
+   },
+   "grid": "Opus, 6-hop workload",
+   "runs": 40
+  },
+  {
+   "by_design": {
+    "task_state_forced_sameturn": {
+     "source never opened": 1,
+     "source opened, extra unread citation": 3
+    }
+   },
+   "grid": "Sonnet, same-turn rule (3 grids)",
+   "runs": 120
+  },
+  {
+   "by_design": {},
+   "grid": "Sonnet, separate-turn rule (2 grids)",
+   "runs": 80
+  }
+ ]
+}

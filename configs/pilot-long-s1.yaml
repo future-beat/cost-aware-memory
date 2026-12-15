@@ -1,0 +1,22 @@
+# Second task seed of the long-horizon pilot: new workspaces and tasks, same designs.
+# Long-horizon pilot: the same four designs on 40 six-hop tasks where the
+# target customer has 15 orders, so a careful agent reads about 20 documents
+# (customer, 15 orders, product, policy, regional addendum, service centre).
+# A 20-run smoke at 10 orders cost US$1.96 and put the designs near parity.
+# Context growth should dominate the per-step overhead here; compare the
+# curves with pilot.yaml (4 hops, 2 to 3 orders).
+name: pilot-long-s1
+model: claude-sonnet-5-5
+summariser_model: null          # null = same as model
+designs: [full_history, summarised, retrieval, task_state]
+design_params:
+  summarised: {keep_turns: 2}
+  retrieval: {top_k: 3, chunk_chars: 4000, keep_turns: 1}
+  task_state: {keep_turns: 2}
+tasks: {family: records, n_tasks: 40, hops: 6, n_docs: 240, seed: 1, orders_per_customer: 15}
+seeds: [0]
+max_steps: 60                   # the oracle needs 28 steps; 4-hop pilot runs used a third of their cap
+max_total_tokens: 800000
+max_output_tokens: 2000
+effort: medium
+out_dir: runs

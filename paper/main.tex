@@ -1,0 +1,846 @@
+% Report the Bill: preprint, December 2026. AAAI-27 two-column format.
+% Build: aaai2027.sty and aaai2027.bst come from the AAAI-27 author kit
+% (https://aaai.org/authorkit27/); run `make`. Figures come from paper/figures.py;
+% every tab_*.tex table is written by scripts/paper_tables.py from the outputs of
+% scripts/cache_dollars.py, scripts/failure_split.py and scripts/bootstrap_ci.py.
+\documentclass[letterpaper]{article}
+\usepackage{aaai2027}  % AAAI-27 author kit, non-anonymous mode
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}
+\usepackage{caption}
+\frenchspacing
+\usepackage{booktabs,amsmath}
+\pdfinfo{
+/Title (Report the Bill: Success Against Token Budget for Four Agent Memory Designs)
+/Author (Hesam Abbaszadi)
+/Keywords (agent memory; token budget; prompt caching; provenance; grounding; cost-aware evaluation; LLM agents)
+/TemplateVersion (2027.1)
+}
+\setcounter{secnumdepth}{0}
+% Preprint line in the kit's first-page notice slot; the AAAI notice is not printed.
+% At footnote size the line is 10pt wider than the column, so it is scaled to fit (about 96%).
+\copyrighttext{\resizebox{\columnwidth}{!}{Preprint, version 2, December 2026. DOI: 10.5281/zenodo.25231129}}
+\newcommand{\repourl}{\url{https://github.com/future-beat/cost-aware-memory}}
+
+\title{Report the Bill: Success Against Token Budget\\for Four Agent Memory Designs}
+\author{Hesam Abbaszadi}
+\affiliations{Independent Researcher\\hessam.abbaszadi@gmail.com}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Memory designs for tool-using LLM agents are usually compared on accuracy,
+with cost reported as a total. We instrument one planner loop so each
+model call records tokens, dollars and the source of each prompt span, and
+a citation guard counts a task as solved only if the
+answer is correct and every cited document was read. Four designs share
+planner, prompt, tools and grader on a synthetic record-lookup family:
+whole transcript, summarised transcript, retrieval over an external
+store, and task-state record. Two workloads (4-hop, 6-hop) differ in
+several factors. All costs are per solved task.
+On Claude Sonnet 5.5 the whole transcript uses the fewest tokens on the
+4-hop workload. On the 6-hop workload the summarised transcript uses 12\%
+fewer tokens (95\% interval 2 to 19\%) but 10\% more list-price dollars,
+because it solves fewer tasks and pays for its summariser. On Claude Opus
+5.5, which writes the notes task state relies on, task state uses 29\%
+fewer tokens and 25\% fewer list-price dollars than the whole transcript
+on ten tasks. A one-line rule restores the notes on Sonnet; worded to share
+a turn with the next tool call, it uses 10\% and 13\% fewer tokens than the
+whole transcript. With prompt caching, simulated from
+recorded traces, the dollar ranking reverses: the whole transcript is
+cheapest on both workloads and models, and the next
+cheapest costs 31 to 65\% more. Of 32 guard rejections, 28 read
+the source and cited an extra unread document; 4 never opened
+the source.
+\end{abstract}
+
+\section{Introduction}
+
+An LLM agent that reads documents, calls tools and reasons over many steps
+spends most of its tokens re-reading its own history: each call carries the
+system prompt, the task, every earlier turn and every earlier tool result,
+so the prompt grows with the length of the task and the bill grows faster. Memory and
+context-management designs exist to cut this, by summarising what is old,
+keeping it in an external store and retrieving what is needed, or
+maintaining a compact record of task state. The 2026 literature on such
+designs is large and reports token savings of tens of percent. Three things
+are missing from most of those reports.
+
+First, cost is reported as a total, not attributed. A design that removes
+tool output from the prompt may add its own summariser calls, stubs or
+retrieved chunks, and a model that loses context may take extra steps to
+recover it. Without knowing what share of each call is tool output, summary,
+state or the agent's own verbosity, one cannot tell where a saving came from
+or whether it survives a change of task.
+
+Second, grounding is not held constant. A cheaper design is compared at
+equal answer accuracy, but nothing checks that the answer is still supported
+by documents the agent read rather than by a search snippet, a summary line
+or a guess. Cheaper then silently means less faithful.
+
+Third, each paper reports one workload and one price table. We show that
+the ranking of the designs differs between two workloads on the same
+planner, prompt, tools and grader, and differs again between tokens,
+list-price dollars and cache-aware dollars, so a single comparison can
+report any of several results.
+
+A systems reading ties the three together. A memory design is a write and
+consolidation policy on the agent's state: what each tool result does to
+the prompt, when it is folded, evicted or moved to a store, and what comes
+back. The budget the policies trade is one pool split across three uses:
+the context the prompt carries, the actions the agent takes (each step
+repeating the fixed system and task cost), and the model's own output,
+priced several times higher than input. The failure the policies risk is
+state that persists without provenance: an identifier carried by a summary
+or a search snippet is cited as if the document had been read, and the
+error propagates to the answer. The check that makes this measurable
+here is the citation guard: the harness, not the model, enforces that
+every cited document was read, so ``correct value'' and ``grounded
+answer'' are separate quantities and compression can be charged for the
+difference.
+
+This pilot addresses all three. Its contributions are (1) an instrumentation
+schema that records, for every model call, tokens by type, dollars from list
+prices, latency, stop reason, the change in task progress, and provenance
+spans labelling where every character of the prompt came from; (2) four
+memory designs behind one interface and one fixed planner loop, with a
+citation guard that rejects answers citing unread documents; (3) a synthetic
+lookup family with exact ground truth, a known document chain and a known
+source document, as two workloads; (4) success-against-budget curves on
+both workloads on Claude Sonnet 5.5 (40 tasks on the 4-hop workload, two
+seeds of 40 on the 6-hop one), a paired confirmation on Claude Opus 5.5, a
+forced-note ablation, bootstrap intervals, and a cache-aware re-pricing of
+every run simulated from its trace.
+
+The findings, all per solved task, are four. In tokens, full history is
+cheapest on the 4-hop workload on Sonnet, and a compressing design is
+cheapest on the 6-hop workload on both models. In list-price dollars the saving appears
+only when the model keeps the state the design depends on: on Opus
+unprompted, on Sonnet through a one-line rule whose wording decides
+whether the model pays in steps or in context. In cache-aware dollars the
+saving disappears: full history, whose prompt is an unchanged prefix of
+the previous call, is the cheapest design in every grid. And most guard
+rejections are extra citations of unread documents by an agent that did
+read the source, not answers taken from a document the agent never opened.
+The two workloads differ in chain length, orders per customer, question
+and step cap, so we report how the ranking differs between them and do not
+attribute the difference to any one factor.
+
+\section{Related Work}
+
+\paragraph{Context management for tool-using agents.}
+The closest study is \citeauthor{lodha2026lesscontext}
+(\citeyear{lodha2026lesscontext}), who run GPT-5 with MCP tools on a
+50-task Dynamics 365 expense-itemisation benchmark, five runs per
+configuration, and compare full history, a window of the last five tool
+call/response pairs, and the window plus a one-call summary of each evicted
+batch. Full history completes 71.0\% of tasks at 1.48M tokens over the
+benchmark, the window 79.0\% at 0.54M, and the window with summary 91.6\%
+at 0.55M, the summariser adding 3.4\%. Their failure taxonomy explains why
+full history loses accuracy as well as tokens: tool responses are
+form-state snapshots that go stale, and the agent acts on superseded ones
+(34 of 73 non-completions under full history are stale-state references,
+6 of 53 under pruning). In our family the documents are immutable, which
+is why full history is the most accurate design here and the cheapest in
+tokens on our 4-hop workload. They report totals on one workload with no
+grounding check. \citeauthor{xu2026tokenpilot} (\citeyear{xu2026tokenpilot})
+observe that pruning and eviction rewrite the prompt prefix and break
+prompt caching. Our runs were made without caching; we report list
+prices and a cache-aware simulation side by side, and the simulation
+bears their point out. Agent-controlled compression appears in
+\citeauthor{liu2026cat} (\citeyear{liu2026cat}) and
+\citeauthor{verma2026acc} (\citeyear{verma2026acc}); our \texttt{note} tool
+and task-state design are a minimal version, and the finding that one model
+ignores the tool unless a rule is injected bears on that line.
+\citeauthor{xu2026latent} (\citeyear{xu2026latent}) expose per-block size,
+age and access metadata to the model. \citeauthor{mehta2026plans}
+(\citeyear{mehta2026plans}) show with paired replays that a model's
+dependence on an early plan exchange fades 4.1$\times$ after one
+action-observation cycle, yet in a descriptive stress test naive eviction
+cuts ALFWorld success from 56.7\% to 22.0\% and protecting the plan alone
+does not recover it; they conclude that context policies should preserve
+broader task state, which is what our task-state design keeps.
+\citeauthor{wang2026gem} (\citeyear{wang2026gem}) show that preserving the
+geometry of a history does not preserve task evidence. All support the view
+that what is evicted matters more than how much; our citation guard is a
+task-level instance.
+
+\paragraph{Provenance, accounting and audit.}
+Provenance as a data model is settled: PROV-DM \cite{moreau2013prov}
+records which entity was derived by which activity from which source, and
+the database literature has surveyed what such records are for
+\cite{herschel2017provenance}. Agent memory has not adopted it. The
+designs above record what is in the context, not where each piece came
+from or whether the agent ever saw the source document. Our span labels
+are a minimal provenance record at the granularity of a prompt, and the
+citation guard is a provenance check on the answer. On the runtime side,
+AIOS \cite{mei2024aios} moves scheduling, context and memory management
+and access control out of agent code into a kernel; its accounting is of
+latency and throughput. The per-call
+accounting here, by token type, dollars, stop reason and progress, is what
+such a kernel would need to enforce a budget by construction rather than
+ask the model to respect one. MemGUI-Bench's failure modes, led by memory
+hallucination \cite{liu2026memgui}, and ACE's context collapse
+\cite{zhang2026ace} are the propagation failures a provenance record is
+meant to catch; in our runs 24 of 28 Sonnet failures and all four Opus
+failures are guard rejections of a correct value
+(Table~\ref{tab:failures}).
+
+\paragraph{Cost-aware evaluation.}
+\citeauthor{kassianik2026beyond} (\citeyear{kassianik2026beyond}) evaluate
+security agents on Cybench and Splunk BOTS v1 at fixed per-sample cost
+caps, count a sample as solved at budget $x$ only if its spend was at most
+$x$, and draw success against both dollars and cumulative tokens. They
+split spend into model inference and priced tool calls, report cost per
+solved sample, count refusals as failures, and derive lower-budget points
+by replaying completed traces under a retrospective cap. Our curve is the same construction applied to memory
+designs; because our loop stops at the answer and nothing is spent after
+it, the replay is exact. Their harness auto-compacts at 90\% of the context
+window, a design we do not evaluate. MemGUI-Bench \cite{liu2026memgui}
+re-scores eleven mobile GUI agents under a tokens-per-episode cap: the most
+token-hungry (41.8k tokens per step) falls from 49.2\% to 0.0\% pass@3,
+while a leaner one degrades to 21.9\% at 31\% of the tokens.
+\citeauthor{sun2026vermem} (\citeyear{sun2026vermem}) report success at
+controlled online-token budgets, counting every input and output token
+including repeated prompt content, the accounting we use. None of these
+attribute prompt tokens to their source or check grounding.
+
+\paragraph{Memory architectures evaluated on tokens.}
+Agentic Context Engineering \cite{zhang2026ace} names brevity bias and
+context collapse as failure modes of monolithic context rewriting (in one
+AppWorld run the context fell from 18.3k tokens to 122 in a single step,
+with accuracy below the no-adaptation baseline) and replaces rewriting with
+incremental delta updates; it also reports 91.8\% of its input tokens served
+from prompt cache, cutting billed input cost by 82.6\%. Our summarised
+design is the simplest monolithic rewriter. Its characteristic failure here
+is a cousin of collapse: the rewrite keeps identifiers but drops whether
+they were read. Its summariser calls are 37 to 40\% of its list-price cost,
+against 3.4\% of tokens in \citeauthor{lodha2026lesscontext}'s setting,
+because our planner prompts are small and summariser output is priced at
+five times input. MemAgent
+\cite{yu2026memagent} is the canonical fixed-size overwritten memory;
+SimpleMem \cite{liu2026simplemem} and adaptive admission control
+\cite{zhang2026amac} are retrieval-side memories evaluated with token or
+latency budgets. \citeauthor{zou2026remember} (\citeyear{zou2026remember})
+give the rate-distortion statement of what a success-against-budget curve
+measures empirically.
+
+\section{Measurement}
+
+\paragraph{Trace schema.}
+Every model call produces a record with input, cache-write, cache-read and
+output token counts as returned by the API, latency, dollars at
+first-party list prices, the stop reason, the change in task progress
+attributable to the call, and a list of \emph{spans}: contiguous pieces of
+the prompt labelled by what put them there (system prompt, task statement,
+the agent's own earlier turns, raw tool output, a self-written note, a
+summary, retrieved chunks, a state block, a stub standing in for a removed
+result, or an injected rule). Span tokens are apportioned from the call's
+prompt tokens by character share and reported as estimates. A run record
+aggregates the calls and adds the answer, the citations, the documents
+read, the guard's verdict and the stop reason. Token counts are the
+primary metric; dollars derive from a price table.
+
+\paragraph{Success and the citation guard.}
+A run succeeds only if the answer matches ground truth and passes the
+guard. The grader is lenient on form and strict on content: the expected
+value must appear in the answer, and an answer that hedges between several
+values of the same kind is wrong. The guard requires that every cited
+document was read during the run and that the document stating the answer
+is among the citations. Success is reported over all runs; groundedness
+is reported over answered runs, so a run that hits the step cap without
+answering counts against success but not against groundedness, and the
+grounded share can exceed the success rate.
+
+\paragraph{Success against budget.}
+For a design and a budget $B$, the curve value is the fraction of tasks
+solved and grounded with total tokens at most $B$, where total tokens sum
+every prompt and output token of every call, including the summariser's
+calls. We run each task once with a generous cap and evaluate at every $B$
+afterwards; because the loop stops when the agent answers, this equals
+running under each cap separately. \citeauthor{kassianik2026beyond} apply
+the same replay to completed security-agent traces. The same curve can be
+drawn against dollars.
+
+\paragraph{One cost basis.}
+Every headline cost is per solved task: the total over all runs of a
+design, divided by the number of runs that were solved and grounded. We
+give tokens per solved task and dollars per solved task side by side, and
+dollars per run as a secondary column. Per run and per solved task
+coincide only when a design solves every task.
+
+\paragraph{Cache-aware dollars, simulated.}
+All runs were made with prompt caching off. To price them as if it were
+on, we replay each run's recorded calls. On each planner call the longest
+prefix of the prompt that is unchanged since the previous call is billed
+at the cache-read rate; tokens that are new on this call and are still an
+unchanged prefix on the next are billed at the cache-write rate; the rest
+at the input rate. Summariser calls and output tokens are billed at list
+price. The rates are the list rates of 15 December 2026, in US dollars
+per million tokens: Sonnet 5.5 input 2, cache write 2.50, cache read
+0.10, output 10; Opus 5.5 input 4, cache write 5, cache read 0.20, output
+20. These dollars are simulated from recorded traces, not measured with
+caching enabled. Appendix~A gives the token model and a stricter policy
+that matches the harness as configured.
+
+\paragraph{Uncertainty.}
+Intervals are 95\% percentile bootstrap intervals from 10,000 resamples of
+tasks with replacement. For a comparison of two designs both are resampled
+on the same tasks. Differences under five points of success are not
+interpreted.
+
+\section{Designs}
+
+All four designs implement one interface: they own the event log of a run
+and decide what the planner sees on each call, returning the messages and
+the spans that describe them. The planner loop, system prompt, tool set,
+grader and guard are identical. The system prompt asks the agent to search
+for identifiers, read the documents it needs, save a \texttt{note} with
+the ids and values it will need immediately after each read because
+earlier results may not stay visible, and finish with an \texttt{answer}
+call citing only documents it read.
+
+\paragraph{Full history} sends the whole transcript on every call.
+
+\paragraph{Summarised} keeps the last $k=2$ exchanges verbatim and folds
+older ones into a running summary rewritten by a summariser call on the
+same model (120 words, low effort), recorded as its own component and
+charged to the design.
+
+\paragraph{Retrieval} keeps the agent's own turns and the latest exchange
+verbatim, replaces older tool outputs with a one-line stub saying what was
+removed, stores whole outputs in a BM25 index, and prepends the top-3 for a
+query built from the task, the notes and the agent's last message.
+
+\paragraph{Task state} shows the agent's notes as a state block next to
+the task and keeps raw outputs only for the last $k=2$ exchanges, with
+stubs before that.
+
+\paragraph{Forced task state (ablation)} is task state plus one rule the
+design appends to the latest tool-result message whenever documents have
+been read since the last note: it names them and demands a \texttt{note},
+worded either ``before any other tool call'' or ``in this same turn,
+alongside your next tool call''. The rule's tokens carry their own label.
+
+Two fairness decisions matter. Retrieval and task state keep the latest
+exchange verbatim, because stubbing the result the agent has just asked
+for is a strawman. The planner is not changed per design: the four main
+designs share the note instruction in the system prompt only, so a model
+that ignores it degrades the note-dependent designs, which turns out to be
+a finding rather than a confound; the ablation isolates that effect.
+
+\section{Tasks}
+
+The \texttt{records} family is a workspace of customers, orders, products,
+warranty policies and, on the 6-hop workload, regional policy addenda and
+service centres, each padded with distractor lines, among 240 to 440
+documents. Tools are \texttt{search} (BM25, top 8 with short snippets),
+\texttt{read}, \texttt{note} and \texttt{answer}. Ground truth, the
+document chain and the source document are known by construction.
+
+\paragraph{4-hop workload.} Given a customer's email, find the
+warranty period of the product on their most recent order: customer,
+order, product, policy. Customers have two to three orders. Forty tasks,
+one seed.
+
+\paragraph{6-hop workload.} The target customer has
+fifteen orders with distinct dates, listed by id without dates on the
+customer record, so the agent must read every order to find the most
+recent. The chain continues to the regional addendum for the customer's
+region, whose period overrides the base period, and to the service centre
+that handles its claims; the answer is the centre's claims window in days.
+The addendum's period differs from the base period and the centre's window
+from the policy's own by construction, so the answer cannot be read off an
+earlier document. Twenty documents lie on the path. Two seeds of forty
+tasks with different workspaces.
+
+\paragraph{The two workloads are confounded.} They differ in chain length
+(four hops against six), in orders per customer (two to three against
+fifteen), in documents on the path (four against twenty), in the question
+asked, in workspace size and in step cap (25 against 60). The 6-hop
+workload also has two seeds and the 4-hop workload one. Any difference
+between the two sets of results is a difference between two workloads. We
+do not attribute it to chain length or to any other single factor, and we
+make no claim about how cost changes with horizon.
+
+Models: Claude Sonnet 5.5 for the 4-hop
+grid (160 runs) and both 6-hop seeds (320 runs); Claude Opus 5.5 on the
+first ten tasks of the 4-hop grid and of the first 6-hop seed. Effort
+medium, output cap 2000 tokens. API
+spend for all runs reported here: about US\$92.
+
+\section{Results}
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{figures/tab_summary.tex}
+\caption{Per-design summary on Claude Sonnet 5.5. Success is over all runs; grnd.\ is the share of answered runs that passed the guard (one task-state run on the 4-hop workload hit the step cap without answering, so its grounded share exceeds its success). Per solved task: the total over all runs divided by the number of solved and grounded runs. Brackets: 95\% bootstrap intervals over tasks. List: list prices without caching, as run. Cache: simulated from the recorded traces with prompt caching on, not measured.}
+\label{tab:summary}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/success_vs_budget.pdf}
+\caption{Fraction of tasks solved and grounded within a token budget, by design, on the two workloads (Sonnet 5.5).}
+\label{fig:curves}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/prompt_share.pdf}
+\caption{Estimated share of prompt tokens by source, by design and workload (Sonnet 5.5).}
+\label{fig:share}
+\end{figure*}
+
+\paragraph{Where the tokens go.}
+Table~\ref{tab:provenance} and Figure~\ref{fig:share} give the share of
+prompt tokens by source. Raw tool output is 65\% of the full-history
+prompt on the 4-hop workload and 70\% on the 6-hop one; system and task
+together are 19\% of each call on the 4-hop workload and 11\% on the 6-hop
+one. The summarised design replaces tool output with a summary that is 32
+to 35\% of its prompt, and its summariser calls are 37 to 40\% of its
+list-price cost. Retrieval and task state carry 9 to 13\% of their prompt as
+stubs and 31 to 46\% as the agent's own turns, which are verbose because
+the model issues its reads in parallel batches.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+design & sys. & task & agent & tool & note & summ. & retr. & state & stub \\
+\midrule
+\multicolumn{10}{l}{\emph{4-hop workload (40 tasks)}} \\
+full history & 0.13 & 0.06 & 0.17 & 0.65 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+summarised & 0.13 & 0.06 & 0.10 & 0.39 & 0.00 & 0.32 & 0.00 & 0.00 & 0.00 \\
+retrieval & 0.12 & 0.06 & 0.38 & 0.18 & 0.00 & 0.00 & 0.16 & 0.00 & 0.09 \\
+task state & 0.13 & 0.06 & 0.31 & 0.40 & 0.00 & 0.00 & 0.00 & 0.00 & 0.09 \\
+\multicolumn{10}{l}{\emph{6-hop workload (80 tasks, 2 seeds)}} \\
+full history & 0.06 & 0.05 & 0.19 & 0.70 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+summarised & 0.09 & 0.08 & 0.09 & 0.39 & 0.00 & 0.35 & 0.00 & 0.00 & 0.00 \\
+retrieval & 0.06 & 0.05 & 0.46 & 0.17 & 0.00 & 0.00 & 0.12 & 0.00 & 0.13 \\
+task state & 0.07 & 0.06 & 0.40 & 0.33 & 0.00 & 0.00 & 0.00 & 0.01 & 0.13 \\
+\bottomrule
+\end{tabular}
+\caption{Estimated share of prompt tokens by source (Sonnet 5.5), apportioned by character share over every call of every run. Agent: the agent's own earlier turns.}
+\label{tab:provenance}
+\end{table}
+
+\paragraph{4-hop workload: full history uses the fewest tokens.}
+Table~\ref{tab:summary} and the left panel of Figure~\ref{fig:curves}
+show the four designs within 0.95 to 0.97 success and within 12\% in
+tokens per solved task, with full history lowest at 25.5k. The compressing
+designs save tokens per step but take 0.4 to 1.7 more steps on average
+(re-search, re-read), and summarisation pays for its own calls, so none of
+them beats the baseline per solved task. Only the summarised design's gap
+(12\% more tokens, interval 3 to 21\%) excludes zero; the gaps of
+retrieval and task state (8\% each) do not. In list-price dollars per
+solved task full history costs US\$0.057 and the others 0.063 to 0.078.
+Task state and retrieval lead the curve below about 29k tokens and full
+history from about 30k.
+
+\paragraph{6-hop workload: a compressing design uses the fewest tokens.}
+Pooled over two seeds (80 tasks per
+design), summarised solves tasks for 52.7k tokens against 59.9k for full
+history (12\% fewer per solved task, interval 2 to 19\%), task state for
+57.6k and retrieval for 59.2k; the gaps of task state and retrieval
+against full history (4\% and 1\%) do not exclude zero. The curves cross
+(Figure~\ref{fig:curves}, Table~\ref{tab:budget}):
+retrieval leads below about 45k tokens, summarised between 45k and 66k on
+both seeds, and full history from about 66k, reaching 0.95 by 70k and
+0.97 by 100k. At 50k tokens
+summarised solves 0.80 of tasks and full history 0.15. The window held on
+both seeds; the order among retrieval, task state and full history at an
+unlimited budget (0.95 to 0.97) swapped between them and is not claimed.
+
+\begin{table}[t]
+\centering\small
+\input{figures/tab_budget.tex}
+\caption{Fraction of tasks solved and grounded within a budget (Sonnet 5.5; 40 tasks on the 4-hop workload, 80 on the 6-hop one). The last block is simulated from the recorded traces, not measured.}
+\label{tab:budget}
+\end{table}
+
+\paragraph{List-price dollars do not follow the tokens.}
+Mean list-price cost per run on the 6-hop workload is US\$0.125 to 0.130
+for all four designs, within 4\%. Per solved task the spread is wider,
+because the designs do not solve the same share of tasks: US\$0.131 for
+full history and for task state, 0.137 for retrieval and 0.145 for
+summarised, which is 10\% above full history (interval 1 to 22\%). The
+design that uses 12\% fewer tokens per solved task costs 10\% more
+dollars per solved task. Two things cancel the token saving: the
+summariser's output tokens are priced at five times input, and retrieval
+and task state take 1.3 to 1.9 more steps than full history's 10.3, each
+step carrying the fixed system and task cost. The list-price dollar curve
+(Table~\ref{tab:budget}) shows retrieval and task state leading at tight
+budgets, summarised at US\$0.14, and full history from US\$0.16.
+
+\paragraph{With prompt caching, full history is the cheapest design in dollars.}
+The cache columns of Table~\ref{tab:summary} re-price the same runs with
+caching on (simulated; see Measurement). Caching cuts the bill of full
+history by 57\% on the 4-hop workload and 67\% on the 6-hop one, because
+76 to 84\% of its prompt tokens are an unchanged prefix of the previous
+call. Retrieval saves 44 to 48\% and task state 40 to 41\%: the stub that
+replaces an old tool output ends the reusable prefix at that point. The
+summarised design saves 13 to 16\%: every fold rewrites its first
+message, and its summariser calls never repeat a prefix. Per solved task
+full history costs US\$0.025 on the 4-hop workload and US\$0.043 on the
+6-hop one. The next cheapest design, retrieval, costs 46\% and 65\% more,
+and summarised costs 2.6 and 2.9 times as much; every one of these
+intervals excludes zero. On the simulated dollar curve (bottom of
+Table~\ref{tab:budget}) full history reaches 0.97 at US\$0.05, where no
+other design is above 0.10. The ranking by tokens does not change with
+caching. The ranking by dollars does: no compressing design is cheaper
+than full history in cache-aware dollars on either workload. Under the
+stricter policy that matches the harness as configured (Appendix~A),
+retrieval and task state save almost nothing on the 6-hop workload;
+full history is still the cheapest design in every grid, by a wider
+margin.
+
+\paragraph{Guard rejections are mostly extra citations, not unread sources.}
+Pooled success on the 6-hop workload is 0.86 for summarised, 0.95 for
+retrieval and task state, and 0.97 for full history, against 0.95 to 0.97
+for every design on the 4-hop workload. Of the 21 failures on the 6-hop
+workload (11 summarised, 4
+retrieval, 4 task state, 2 full history), 18 are guard rejections of a
+correct value. Table~\ref{tab:failures} classifies every failure in the
+study and splits the guard rejections in two. Across all 760 runs, 32
+correct values were rejected. In 28 of them the agent had read the source
+document that states the answer and also cited at least one document it
+had seen only in a search snippet or in its own summary, usually the
+product, policy or addendum record. In 4 the agent never
+opened the source document and still gave the correct value: two under
+retrieval, one under task state and one under the same-turn rule. All 16
+rejections of the summarised design, on both models, are of the first
+kind. So what compression makes more likely here is over-citation of
+documents carried by a summary, not answers without a source. Three
+failures are wrong values, all from retrieval:
+with fifteen order records stubbed after one turn and three chunks
+retrieved, the agent re-read six to eight orders twice, lost track of which
+was latest, and followed the wrong product to a service centre with a
+different claims window.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\input{figures/tab_failures.tex}
+\caption{Every unsuccessful run in the study. Guard rejections are correct values that failed the citation guard. No source: the agent never opened the document that states the answer. Extra: it read the source and also cited at least one document it never read. Wrong: the value is wrong. None: no answer within the step cap. Designs with no failures in a grid are omitted. Across the three unforced Sonnet grids, 24 of 28 failures are guard rejections.}
+\label{tab:failures}
+\end{table}
+
+\paragraph{Sonnet does not keep notes; Opus does.}
+Table~\ref{tab:notes} counts \texttt{note} calls per run. Despite the
+shared instruction to note after every read, Sonnet writes 0.0 to 1.3
+notes per run under full history, summarised and task state on both
+workloads, and 0.4 and 1.8 under retrieval on the two workloads, where
+stubs appear after one turn. Opus writes 1.0 to 6.7. The consequence is visible in re-reads: on
+the 6-hop workload Sonnet's task state re-reads 4.2 documents per run and
+retrieval 6.2, against 0.1 and 0.2 for Opus.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{4-hop workload} & \multicolumn{2}{c}{6-hop workload} \\
+design & Sonnet & Opus & Sonnet & Opus \\
+\midrule
+full history & 0.0 / 0.0 & 1.0 / 0.0 & 0.6 / 0.0 & 3.1 / 0.0 \\
+summarised & 0.0 / 0.1 & 2.0 / 0.0 & 0.8 / 0.0 & 4.3 / 0.0 \\
+retrieval & 0.4 / 2.5 & 3.9 / 1.4 & 1.8 / 6.2 & 6.7 / 0.2 \\
+task state & 0.0 / 2.6 & 2.7 / 0.2 & 1.3 / 4.2 & 5.4 / 0.1 \\
+\bottomrule
+\end{tabular}
+\caption{Note calls per run / re-reads of an already-read document per run. Sonnet over 40 tasks (4-hop) and 80 (6-hop); Opus over the first 10 of the first seed.}
+\label{tab:notes}
+\end{table}
+
+\paragraph{On Opus the token saving reaches the list-price bill, and caching removes it.}
+Table~\ref{tab:opus} pairs the two models on the same ten 6-hop tasks
+(first seed). Opus's task state solves all ten for 44.2k tokens and
+US\$0.206 against 62.2k and US\$0.275 for full history (29\% fewer
+tokens, 25\% fewer list-price dollars; both designs solve every task, so
+per run and per solved task coincide); retrieval is close behind at 47.7k and
+US\$0.225, also 10 of 10. On the same tasks Sonnet's task state uses
+\emph{more} tokens than full history (64.4k, 12.6 steps) because it re-reads what
+it did not note. Summarised is the fragile design on both models (Opus
+0.70, Sonnet 0.80); every Opus failure cites an id that appeared only in
+the running summary. With simulated caching the dollar result reverses on
+Opus as well: full history costs US\$0.090 per solved task, retrieval
+0.118 (31\% more) and task state 0.158 (76\% more, interval 65 to 85\%).
+Task state saves only 23\% from caching on Opus against 41\% on Sonnet.
+The state block sits at the head of the prompt, so each note Opus writes
+changes the first message and everything after it must be sent as fresh
+input. The notes that make the design cheap in tokens are what break its
+cache prefix. On the 4-hop workload the token order changes between task subsets
+(task state uses the fewest tokens on these ten tasks on both models; full history
+over all forty on Sonnet): those differences are inside the
+noise of ten tasks and one seed. With ten tasks the Opus intervals
+describe these ten tasks, not the workload.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{figures/tab_opus.tex}
+\caption{Paired comparison on the first ten 6-hop tasks of the first seed. Columns as in Table~\ref{tab:summary}; cache-aware dollars are simulated, not measured.}
+\label{tab:opus}
+\end{table*}
+
+\paragraph{Forcing notes buys groundedness; the wording decides the price.}
+Table~\ref{tab:forced} pairs the forced variants with plain task state and
+full history on the same tasks on Sonnet. With either wording, Sonnet
+writes 3 to 7 notes per run, re-reads fall to 0.1 or fewer per run, and the largest prompt
+on the 6-hop workload is 6.8k to 7.4k tokens against 10.3k for full history
+(Appendix~B):
+the state block does what it was designed for. The wordings differ only in
+how the model pays. Told to note ``before any other tool call'', Sonnet
+issues each note as its own turn: 16.8 steps on the 6-hop workload against
+12.6 for plain task state, 1.00 success, 76.3k tokens per solved task, 31\%
+above full history on the same seed (58.2k; interval 25 to 37\%), and
+US\$0.171 per solved task at list price against US\$0.128. Told to note ``in this same turn, alongside your next
+tool call'', it folds the notes into its read turns and uses the fewest
+tokens per solved task on both workloads (on the 6-hop one level with
+summarised, at higher success): 0.97 for 22.9k
+on the 4-hop workload (10\% below full history, interval 1 to 19\%, at the same 7.5 steps), and
+0.96 for 52.2k pooled over both 6-hop seeds (13\% below full history,
+interval 9 to 17\%; 9\% below plain task state). In list-price dollars
+per solved task it is 6\% below full history on the 6-hop workload
+(US\$0.123 against 0.131, interval 2 to 10\%) and level with it on the
+4-hop workload (0.056 against 0.057; the interval includes zero). It leads the
+6-hop curve from about 57k tokens up (0.96 at 60k, where summarised is at
+0.86 and full history at 0.45) and is within one point of full history at
+an unlimited budget; below 57k summarised still leads. Its four failures
+in 120 runs are all guard rejections. One line of wording moved the same
+design on the same model and tasks from 31\% above full history on the
+same seed to 10 to 13\% below it in tokens, the strongest case in this pilot for reporting steps and
+note calls alongside tokens. Opus, which writes its note in the same turn
+as its next read unprompted, needed no rule. With simulated caching the
+same-turn design costs 71\% and 134\% more than full history per solved
+task on the two workloads (US\$0.043 against 0.025, and 0.100 against
+0.043), for the reason given for Opus: its notes rewrite the head of the
+prompt.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\input{figures/tab_forced.tex}
+\caption{Forced-note ablation on Sonnet 5.5, paired on the same tasks. The separate-turn rule was run on the first 6-hop seed only; the full-history row marked $^\dagger$ is its paired baseline. Columns as in Table~\ref{tab:summary}; cache-aware dollars are simulated, not measured. Notes, re-reads and largest prompt are in Appendix~B.}
+\label{tab:forced}
+\end{table*}
+
+\paragraph{Which differences survive.}
+Table~\ref{tab:compare} gives each headline difference against full
+history with its interval. The five token differences in the abstract
+(12\%, 29\%, 10\%, 13\% and the 31\% penalty of the separate-turn rule)
+all exclude zero, the first and third narrowly. The list-price dollar
+differences are smaller than the token differences and one of them
+changes sign: summarised costs more per solved task than full history,
+the same-turn rule is 6\% cheaper on the 6-hop workload and not
+distinguishable on the 4-hop one, and task state on Opus is 25\% cheaper
+on ten tasks. Every cache-aware dollar difference favours full history
+and excludes zero. Among full history, retrieval and task state on
+Sonnet, no token or list-price difference on either workload excludes
+zero.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\input{figures/tab_compare.tex}
+\caption{Relative difference per solved task against full history on the same tasks, with 95\% paired bootstrap intervals. Negative: cheaper than full history. Sonnet 5.5 unless marked; s0: first seed. $^\ast$ interval includes zero. Cache dollars are simulated.}
+\label{tab:compare}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{What a total hides.}
+Reported as one total on one workload, this study could have said
+``full history is cheapest'' (Sonnet, 4-hop workload, tokens),
+``compression saves 12 to 29\% of tokens'' (either model, 6-hop
+workload), ``compression costs 10\% more'' (summarised, 6-hop workload,
+list-price dollars per solved task) or ``full history is cheapest by a
+wide margin'' (any grid, cache-aware dollars). All four are true. The
+attribution shows why: the fixed per-step cost matters most when the
+prompt is small and the step count grows under compression; tool output
+matters most when there is a lot of it; summariser output and failed runs
+are paid for in dollars per solved task; and caching prices a repeated
+prefix at a twentieth of fresh input, which rewards the one design that
+never rewrites its prompt. \citeauthor{lodha2026lesscontext}'s
+stale-state failures add
+a fifth reading: when tool output goes stale, full history also loses accuracy,
+which never happens with immutable records.
+
+\paragraph{The guard separates two kinds of ungrounded answer.}
+Twenty-four of the twenty-eight failures across the three unforced Sonnet grids,
+and all four Opus failures, are guard rejections of a correct value.
+Summaries and search snippets carry identifiers
+without provenance, and both models cite them. The split shows which
+kind this is. In 28 of 32 rejections the agent read the document that
+states the answer and padded its citations with documents it knew only
+by identifier; in 4 it never opened the source. The first kind is a
+citation error on a supported answer. The second is an unsupported
+answer. An evaluation without a grounding check would have scored both as
+successes and reported the
+compressing designs at 0.96 to 1.00 on the 6-hop workload. How much
+either kind matters depends on the deployment; the counts must be
+reported separately from accuracy and from each other.
+
+\paragraph{The design and the model are a pair.}
+On the same ten 6-hop tasks, task state uses the fewest tokens on Opus
+and the most on Sonnet,
+because its saving depends on notes that one model
+writes and the other does not. This is invisible in totals and visible in
+the note-call rate, which we recommend reporting next to the curves. The
+ablation shows the dependence can be removed by a rule the design injects,
+and that the price depends on the rule's wording: one way, Sonnet pays for
+its notes in steps and the design uses the most tokens; the other,
+it folds them into its read turns and the design uses the fewest on both
+workloads. The finding that full history uses the fewest tokens on the
+4-hop workload therefore holds only among designs allowed to lose their state.
+
+\paragraph{Three arms of one budget.}
+Read together, the results are one fact about allocation rather than four
+about memory. Every effect above is a transfer of spend between three arms
+of the same budget: the context arm (what the prompt carries: tool output,
+summary, state, stubs), the action arm (steps, reads, re-reads and note
+turns, each with a fixed per-step overhead), and the output arm (the
+model's own tokens: notes, verbosity and summariser output, priced several
+times higher than input). Compression moves spend from context to action;
+the separate-turn rule moves it from context to output and action; the
+same-turn wording keeps the output and gives the action back; the workload
+decides which arm is largest; the model decides whether it honours the
+transfer. Caching changes the exchange rate. It makes repeated context
+twenty times cheaper than fresh input and leaves actions and output at
+full price, so a transfer out of the context arm that pays in tokens can
+lose in dollars. This pilot measured the context arm with attribution and saw the
+other two only in their consequences, in step counts and in the
+summariser's share of dollars. A joint accounting of the three arms on one
+trace, with the same guard, is the follow-up this paper is meant to
+anchor.
+
+\section{Limitations}
+
+\emph{Single provider.} Both models come from one provider, so the
+model-design pairing and the cache price ratios may be properties of
+that provider. \emph{Synthetic tasks with immutable documents.} The
+family was chosen so that grading and the guard are exact. Behaviour on
+free-form answers is untested, and with mutable tool state full history
+can act on stale results, which cannot happen here. \emph{Small Opus
+sample.} Opus ran ten tasks per workload; its intervals describe those
+tasks. \emph{Confounded workloads.} The two workloads differ in chain
+length, orders per customer, documents on the path, question, workspace
+size, step cap and number of seeds, so no result here isolates the
+effect of horizon. \emph{Simulated cache pricing.} The cache-aware
+dollars are computed from uncached traces under a stated billing policy.
+They were not measured with caching enabled, they depend on where a
+design could place a cache breakpoint, and a design built for caching
+(for example with its state block at the end of the prompt) would score
+differently. \emph{Samples.} There are two seeds on the 6-hop workload
+and one on the 4-hop workload, forty tasks each on Sonnet: differences
+under five points are not interpreted, the token window in which
+summarised leads held on both 6-hop seeds, and the ordering of the other
+three designs at an unlimited budget did not. The bootstrap resamples
+tasks, not seeds or model randomness.
+\emph{Estimates.} Span shares are character-proportional estimates; exact per-span counts
+are possible with the token-counting endpoint. Most runs skip the policy
+document because search returns the addendum directly, so the realised
+chain is one hop shorter than designed and chain progress is
+under-counted; ground truth is unaffected.
+
+The next runs follow from this list: a second provider, more seeds on
+both workloads and on Opus, a single-factor ablation that varies chain
+length with orders, question and step cap held fixed, and the same grids
+with caching enabled so that the simulated dollars can be checked against
+a bill.
+
+\section{Conclusion}
+
+Four agent memory designs were compared on success against budget, with
+each prompt token attributed to its source and a check that cited
+documents were read. Per solved task, the design that uses the fewest
+tokens differs between the two workloads: on Sonnet, full history on the
+4-hop workload and a compressing design on the 6-hop one. The token saving reaches
+list-price dollars only when the model keeps the state the design relies
+on, and a one-line rule can force that state to be kept; worded to share
+a turn with the next call, it gives the lowest token cost on both
+workloads. With prompt caching, simulated from the traces, full history
+is the cheapest design in dollars on both workloads and both models,
+because it is the only design that never rewrites its prompt. Most guard
+rejections are extra citations of unread documents by an agent that read
+the source. The claims are limited to one provider, one synthetic task
+family and two confounded workloads. The harness, designs,
+task family, traces and analysis scripts are at \repourl.
+
+\section{Acknowledgments}
+
+We thank the anonymous reviewers of an earlier version of this paper. Their
+comments on prompt caching, the cost basis, the workload confound and the
+citation split shaped this version.
+
+\bibliography{refs}
+
+\appendix
+\section{Appendix A: Cache simulation}
+
+\paragraph{Token model.} A planner call's input tokens are split into a
+fixed head (tool definitions and system prompt, identical on every call
+of a run) and message tokens. The head is the first call's input tokens
+minus the task statement, estimated as its characters times the model's
+tokens per character (0.395 for Sonnet and 0.398 for Opus, least squares
+on full-history calls). Message tokens are apportioned to spans by
+character share. A cache prefix ends on a content-block boundary, so the
+task statement and a summary or state block that shares its text block
+count as one unit. Calls within a run are at most 43 seconds apart, inside
+the five-minute cache lifetime. Prices are the list rates of 15 December
+2026 given under Measurement, the date they were read from the provider's
+pricing page.
+
+\paragraph{Two policies.} The \emph{prefix} policy, reported in the main
+text, is the one described under Measurement. It assumes a cache
+breakpoint at the end of the stable prefix, which a design can place
+because it knows what it will rewrite. The \emph{as configured} policy
+matches the harness as shipped: one breakpoint on the system prompt and
+one automatic breakpoint on the last block. A read can then land only
+where an earlier call wrote, so a call reads the whole prompt of an
+earlier call if that prompt is an exact prefix of this one, and otherwise
+only the head; everything not read is written at the cache-write rate.
+Table~\ref{tab:cachepolicy} compares them. Full history is the same under
+both. Retrieval and task state lose most of their saving under the second
+policy, because a stub in the middle of the prompt means no earlier
+prompt is an exact prefix. Full history is the cheapest design under
+both policies in every grid; the order among the other designs changes.
+
+\begin{table}[h]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\input{figures/tab_cache_policy.tex}
+\caption{Simulated cache-aware dollars under the prefix policy and the as-configured policy (config.). S: Sonnet 5.5; O: Opus 5.5. Not measured.}
+\label{tab:cachepolicy}
+\end{table}
+
+\newpage  % column break: Appendix B starts the right column, under Table 9
+\section{Appendix B: Note behaviour in the ablation}
+
+Table~\ref{tab:ablationnotes} gives, for each design in the forced-note
+ablation, the note calls and re-reads per run and the largest prompt sent.
+
+% Set in place, not floated, so it sits directly under the sentence above.
+\vspace{\intextsep}
+\noindent\begin{minipage}{\columnwidth}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+design & notes & re-reads & largest prompt \\
+\midrule
+\multicolumn{4}{l}{\emph{4-hop workload}} \\
+task state & 0.0 & 2.6 & 5.7k \\
+forced, separate turn & 4.2 & 0.1 & 5.4k \\
+forced, same turn & 3.1 & 0.0 & 5.5k \\
+full history & 0.0 & 0.0 & 7.6k \\
+\multicolumn{4}{l}{\emph{6-hop workload}} \\
+task state & 1.3 & 4.2 & 9.9k \\
+forced, separate turn$^\dagger$ & 7.2 & 0.0 & 6.8k \\
+forced, same turn & 6.7 & 0.0 & 7.4k \\
+full history & 0.6 & 0.0 & 10.3k \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Forced-note ablation on Sonnet 5.5: note calls and re-reads per run, and the biggest single prompt sent, in tokens. $^\dagger$ first 6-hop seed only.}
+\label{tab:ablationnotes}
+\end{minipage}
+
+\end{document}

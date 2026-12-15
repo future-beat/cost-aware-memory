@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code or these traces, please cite the preprint."
+title: "cost-aware-memory: harness, traces and analysis for 'Report the Bill'"
+type: software
+authors:
+  - family-names: Abbaszadi
+    given-names: Hesam
+    affiliation: Independent Researcher
+    email: hessam.abbaszadi@gmail.com
+    orcid: "https://orcid.org/0009-0004-5221-1974"
+repository-code: "https://github.com/future-beat/cost-aware-memory"
+license: MIT
+date-released: "2026-12-15"
+preferred-citation:
+  type: article
+  title: "Report the Bill: Success Against Token Budget for Four Agent Memory Designs"
+  authors:
+    - family-names: Abbaszadi
+      given-names: Hesam
+      orcid: "https://orcid.org/0009-0004-5221-1974"
+  year: 2026
+  month: 12
+  status: preprint
+  doi: 10.5281/zenodo.25231129

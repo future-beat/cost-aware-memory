@@ -1,0 +1,17 @@
+# Forced-note ablation (h4): task_state with a per-turn rule demanding a note after unnoted reads. Sonnet 5.5, seed 0, pairs with the task_state rows of the pilots.
+name: ablation-forced-h4
+model: claude-sonnet-5-5
+summariser_model: null          # null = same as model
+designs: [task_state_forced]
+design_params:
+  summarised: {keep_turns: 2}
+  retrieval: {top_k: 3, chunk_chars: 4000, keep_turns: 1}
+  task_state: {keep_turns: 2}
+  task_state_forced: {keep_turns: 2}
+tasks: {family: records, n_tasks: 40, hops: 4, n_docs: 240, seed: 0}
+seeds: [0]
+max_steps: 25
+max_total_tokens: 400000
+max_output_tokens: 2000
+effort: medium
+out_dir: runs
